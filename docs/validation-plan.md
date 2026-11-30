@@ -71,8 +71,30 @@ build was supplied:** her gear cannot be expressed today, and no tile work can b
 "real build" that the engine cannot load. V4 gates V5–V7. V8 is deliberately late because it is the
 most heterogeneous. V9 is a documentation slice, not an observation.
 
-**A note on the numbering.** These are named `V1..V9`; the tiles doc's `T1..T12` are a DIFFERENT
-sequence (implementation slices). A slice id is only meaningful with its document.
+**The list above mixes two tracks, and that mattered.** `V4–V7` are **tile** slices; `V1–V3` are
+**kit** slices. Vector's own modelable kit has three more observable pieces that need **no tile at
+all**, and they were previously buried behind the tile work — so they carry their own ids in §2.1
+rather than being renumbered into the `V` sequence (renumbering would break the references already
+written across this document and `docs/project.md`).
+
+### 2.1 Vector's kit track (`K` slices) — the remainder of her modelable kit
+
+Ordered so each slice confirms the numbers the next one is measured against. **All three are ready
+today: no tiles, no missing mechanics, no new evidence.**
+
+| # | Slice | Claim | Engine predicts | Control |
+|---|---|---|---|---|
+| **K1** | **Skill 1 + Skill 2 damage multipliers** at V6 | Dead End Meltdown **150%**, Portent of Doom **130%** | **667** / **578** | Basic **356** (validated, same fixture) |
+| **K2** | **Ultimate: damage + Extra Command + Blazing Assault II** | Searing Finale **60%**, an **extra main action**, then **+15% ATK** on the follow-up | **267**; follow-up hit **453** (ATK 1977) | the same ultimate with no extra action would give one hit, not two |
+| **K3** | **Apathetic Resistance** (+25% Crit DMG, V6 ultimate Lv.3) | crits get `1 + (0.20 + 0.25)` instead of `1 + 0.20` | needs a **crit** | the same crit without the status |
+
+**Already done, in this track:** `V1` (panel + Basic 356), `V2` (the weapon — resolved by adding
+Retired TMP), `V3` (Perception Block clause 4 — **`Validated` 356 / 420**).
+
+**Not in this track, because they are blocked, not unvalidated:** Perception Block clause 5's
++20%/+30% tiers (§3.5.0 — unreachable), her skill-sourced Confectance gain (no skill-level grant
+exists), clauses 2 and 3, and every other recorded-only clause in `docs/dolls/vector.md` §11. Those
+need **engine mechanics**, and they are tracked in §4 / the mechanism backlog.
 
 ---
 
@@ -439,7 +461,6 @@ Confectance gain, clauses 2 and 3, and every other recorded-only clause in `docs
 read 420 as an error; it is the prediction.
 
 ### 3.5.5 OBSERVED 2026 — and it AGREED on both runs
-
 The owner ran both and reported: **356 without FK2**, **420 with FK2**. Both match the prediction
 exactly, and the control re-confirms V1.
 
@@ -457,6 +478,155 @@ ATK 1719→356 and ATK 1891→420, with hard non-crit guards.
 **NOT upgraded, and it must not be read as covered:** clause 5's **+20% / +30% tiers** (§3.5.0 — still
 unreachable), her skill-sourced Confectance gain, clauses 2 and 3, and every other recorded-only clause
 in `docs/dolls/vector.md` §11. The observation tested the **+10% tier only**.
+
+---
+
+## 3.6 Slice detail — K1: Skill 1 + Skill 2 damage multipliers
+
+**Claim level:** per-skill, per-multiplier.
+
+**Why this is the next slice:** Basic is `Validated` (356). Skills 1 and 2 carry SIX of Vector's
+modelable numbers — a base multiplier and a Fortification-raised multiplier each — and **none has ever
+been observed**. They also need no tiles, so nothing blocks them.
+
+### 3.6.1 Setup — the SAME fixture as the validated Basic, one field changed
+
+Vector **V6** (`configOverrides.fortificationLevel: 6`) · weapon **Retired TMP** · Affinity Lv5 ·
+Neural Helix + dispatch + Remolder flats · **no fixed keys** · dummy **DEF 5000**, stability 65,
+**no weaknesses**, `phase: null`, No Cover · `seed: 2` (non-crit).
+
+Only the **rotation** changes: `["active1"]` and `["active2"]`, `turns: 3` (a CD-1 skill alternates
+with Basic, so 3 turns covers two casts).
+
+```
+examples/vector-k1-active1.json
+examples/vector-k1-active2.json
+```
+
+### 3.6.2 Engine prediction
+
+`ATK = 1719` (the validated panel; FK2 is **not** equipped, so Perception Block does not fire).
+
+| Skill | Multiplier at V6 | Derivation | Predicted |
+|---|---|---|---|
+| **Skill 1** — Dead End Meltdown (Burn + **Light Ammo**) | **1.50** | `ceil(1719²/6719 × 1.50 × 1.01) = ceil(660.28)` | **667** |
+| **Skill 2** — Portent of Doom (Burn, **no Ammo Type**) | **1.30** | `ceil(1719²/6719 × 1.30 × 1.01) = ceil(572.24)` | **578** |
+| **Basic** (the identity/control) | 0.80 | `ceil(1719²/6719 × 0.80 × 1.01)` | **356** *(VALIDATED)* |
+
+The multipliers are **1.50 / 1.30, not the Lv.1 values 1.20 / 1.00**, because V6's Fortification map
+raises active1 at **V3** and active2 at **V4**, so a V6 Vector runs them at ability **Lv.2**. Measured
+from the engine:
+
+| Slice point | `active1` multiplier | `active2` multiplier | `ultimate` multiplier |
+|---|---|---|---|
+| Fort 0–2 (Lv.1) | 1.20 → **534** | 1.00 → **445** | 0.60 → 267 |
+| Fort 3 | **1.50 → 667** | 1.00 → 445 | 0.60 → 267 |
+| Fort 4–6 (**V6**) | **1.50 → 667** | **1.30 → 578** | 0.60 → 267 |
+
+**This slice therefore tests the FORTIFICATION MAP as well as the multipliers** — the two readings give
+four different numbers, so one observation settles both at once:
+
+| If Vector's skills are… | Skill 1 reads | Skill 2 reads |
+|---|---|---|
+| **Lv.2 at V6** (what the engine models) | **667** | **578** |
+| still **Lv.1** at V6 (the map is wrong) | **534** | **445** |
+
+**A panel read settles it before any combat run:** open her skill page and check the level shown on
+Dead End Meltdown and Portent of Doom — the ability level IS the multiplier, so Lv.2 ⇒ 150% / 130%.
+
+### 3.6.3 Why this is a REAL test and not a re-labelling of Basic
+
+The dummy exposes **no weaknesses**, so the multiplier is the **only** free variable across the three
+attacks — which is exactly what makes a single observation conclusive:
+
+| Hit | Damage | Implied multiplier |
+|---|---|---|
+| Basic | 356 | **0.80** |
+| Skill 1 | 667 | **1.50** |
+| Skill 2 | 578 | **1.30** |
+
+Any **one** of those numbers pins its multiplier uniquely, because the panel ATK, the DEF term and the
+weapon's +1% are already `Validated` and are identical across all three. A wrong multiplier cannot
+produce the right damage.
+
+### 3.6.4 The traps — both found by inspecting the data, not by guessing
+
+1. **Skill 2 has NO Ammo Type** (`ammoTypes: "[]"` in the source's structured record, while its
+   sibling records Light Ammo). `src/data/vector.ts` records it that way deliberately. On a
+   no-weakness dummy this changes **nothing** — which is precisely why this slice is safe — but **do
+   not "fix" the missing ammo on the strength of this test.** It is untested here.
+2. **The panel shows a raw "Elemental Damage" figure that is NOT comparable to the combat number.**
+   The in-game panel reports Basic **439** (357 Burn + 82 Physical) while the combat hit is **356**,
+   because the panel figure is pre-mitigation and split by damage type. Compare **combat damage** to
+   **combat damage** only — the 439 vs 356 gap is not a discrepancy and must not be chased.
+
+### 3.6.5 OBSERVED 2026 — Skill 1 confirmed, Skill 2 found a REAL GAP
+
+The owner ran both on a **Burn-weak** dummy (my fixture had `weaknesses: []`, which was wrong — Burn
+weakness is **×1.10** per exploited weakness, and Basic is phase-less so it correctly stayed 356).
+
+| Attack | Observed | Verdict |
+|---|---|---|
+| **Skill 1** — Dead End Meltdown | **733** | `ceil(1719²/6719 × 1.50 × 1.01 × 1.10) = ceil(732.91)` — **exact match** |
+| **Skill 2** — Portent of Doom | **655** | predicted **636** — **+3.0%**, see below |
+
+**Skill 1 is `Validated`** (multiplier **150%**, Burn ×1.10). Skill 2's **130% is CONFIRMED** — the
+Lv.1 reading would have given 504 — but **its damage is 3% higher than the engine produces.**
+
+**The +3% is Smolder's Lv.2 clause** (*"each Burn debuff increases damage taken by 3%"*), which the
+engine records as **RECORDED-ONLY** because Smolder is undefined (`docs/dolls/vector.md` §7.1 row 4).
+`ceil(636 × 1.03) = 655` exactly. So the clause is **live in the real game** — it is a real engine gap,
+not a modelling error.
+
+**A trap worth recording:** the engine's own `Sweet spot` arithmetic is **ambiguous** here. One Burn
+debuff gives ×1.03 **multiplicatively** (636 → 655) or `1 + 0.01 + 0.03` **additively** (636 → 655).
+Both land on 655, so this observation does **not** discriminate the two models. Settling it needs a
+second Burn debuff on the target (one debuff ⇒ 655 either way; two ⇒ ×1.0609 ⇒ 675 vs `1+0.01+0.06` ⇒
+679).
+
+### 3.6.6 BONUS — Skill 1's fixed damage is now MEASURED, and it is 80% not 50%
+
+The owner also reported **two separate fixed-damage figures** alongside the 733: **172** and **1376**.
+Both decode exactly, and both are new information:
+
+| Figure | Derivation | Meaning |
+|---|---|---|
+| **172** | `ceil(1719 × 0.10) = 172` | **Overburn** — the `onApply` tick at **10% of the applier's ATK**. Already `Validated` |
+| **1376** | `ceil(1719 × 0.80) = 1376` | **Skill 1's own fixed damage at Lv.2** — this was **RECORDED-ONLY** |
+
+**`1376` is the finding.** Skill 1's fixed damage was recorded as **50%** at Lv.1 and **80%** at Lv.2
+(V3), and the engine models **neither** — it is blocked on an ability-sourced percent-of-ATK fixed
+damage. The observation reads **1376**, which is **80%, i.e. the Lv.2 value**, and rules out 50%
+(**860**). Two consequences:
+
+1. **Skill 1's fixed damage at Lv.2 is now MEASURED**: **80% of ATK**, `ceil(1719 × 0.80) = 1376`.
+2. **The ability level is `Validated` from a second, independent direction** — coin damage cannot
+   reach 733 without the Fortification fix, and the fixed damage sample cannot reach 1376 without it
+   either. This closes the Lv.1-vs-Lv.2 question for good.
+
+**Note the trigger is not yet established.** The clause is *conditional* — *"if the target has any
+Burn type debuffs"* — and the run had Overburn on the target, so the condition was met. Whether the
+fixed damage appears **without** a Burn debuff on the target is **`Not Tested`** and must not be
+assumed; the source says the condition is REMOVED only at Lv.2-in-a-V3-read, which contradicts the
+observed 80%, so **the condition is unresolved.** Do not implement either way without a control run.
+
+### 3.6.7 What upgrades, and what does not
+
+**Validated:** Skill 1 **150%** + Burn ×1.10; Skill 2 **130%**; the Fortification map raising
+active1 at V3 and active2 at V4; Skill 1's Lv.2 fixed damage at **80% of ATK**; Overburn's 10% tick
+(re-confirmed).
+
+**Found to be a REAL ENGINE GAP (not a bug, not a modelling choice):** Smolder's Lv.2
+*"+3% damage taken per Burn debuff"* is **live in the game** and the engine does not model it.
+
+**Still NOT upgraded:** the Burn-debuff **condition** on Skill 1's fixed damage (unresolved), Skill 2's
+missing Ammo Type (the dummy cannot exercise it), Smolder/Overheat/Accelerant themselves, the
+skill-sourced Confectance gain, and every other recorded-only clause in `docs/dolls/vector.md` §11.
+
+**Does NOT upgrade:** the conditional fixed damage, the Overburn/Smolder applications, and the
+"+2 Confectance" on each skill — all recorded-only, all absent by design (her damage reads LOW versus
+the real game because of them). Also untested: whether Skill 2 really carries no Ammo Type, since the
+dummy cannot exercise it.
 
 ---
 

@@ -183,6 +183,7 @@ Do **not** treat this file as their replacement, and do **not** copy their conte
 | `docs/research.md` | **Authority** for mechanics and in-game evidence; the uncertainty register (U-IDs) and the in-game test plan |
 | `docs/validation-checklist.md` | **Authority** for validation status, the three validation states, the source hierarchy, and the claim-level evidence tables |
 | `docs/validation-plan.md` | **The ORDER of in-game validation** — the post-MVP validation slices, their setups, and the engine's predicted numbers. The *states* stay in `docs/validation-checklist.md` |
+| `docs/in-game-client-driving.md` | **How to read and operate the live game client** — capture/input capability, the coordinate-finding method, the verified navigation path, and what is still unproven |
 | `docs/architecture.md` | Layers, module breakdown, damage pipeline, turn loop, APL record, attachment architecture |
 | `docs/schemas.md` | Data schemas / shapes |
 | `docs/grid.md` | Grid and positioning rules |
@@ -1082,6 +1083,38 @@ and she declares no `resource_gain`. **That mechanism gap is the prerequisite fo
 gain (which would make clause 5 reachable), T8's triggers (a)/(c), the six blocked T11 statuses,
 T12's tile-generation and multi-enemy clauses, and Vector's own recorded-only pieces. Each is named
 with its block in `docs/tiles.md` §10, `docs/dolls/vector.md` §7/§11, and her `deferredNote`s.
+
+**K1 IS OBSERVED 2026 — Skill 1 confirmed exactly; Skill 2 found a REAL GAP.**
+The slice list carries a **kit track (`K1`–`K3`)** alongside the `V` slices, because `V4`–`V7` are
+**tile** work and Vector's modelable kit pieces need no tile at all. Results on the owner's
+**Burn-weak** dummy (Burn weakness **×1.10**; Basic is phase-less so it correctly stayed 356):
+
+| Attack | Predicted | Observed | Verdict |
+|---|---|---|---|
+| **Skill 1** — Dead End Meltdown | 733 | **733** | **`Validated`** — 150% at Lv.2 + Burn ×1.10 |
+| **Skill 2** — Portent of Doom | 636 | **655** | 130% **confirmed** (Lv.1 would be 504) but **+3.0% unexplained by the engine** |
+
+**Two findings worth more than the confirmation:**
+
+1. **Skill 1's FIXED DAMAGE is measured: `1376` = `ceil(1719 × 0.80)`** — the **Lv.2 80%** value,
+   ruling out Lv.1's 50% (**860**). That clause was RECORDED-ONLY and blocked; the **amount is now
+   known**. Its **Burn-debuff condition is still unresolved** (Overburn was on the target, so the
+   condition was met) — do NOT implement it either way without a control run. The companion **`172`**
+   is Overburn's own 10% tick, re-confirming an already-`Validated` value.
+2. **Skill 2's +3% is Smolder's Lv.2 clause** (*"each Burn debuff increases damage taken by 3%"*),
+   **CONFIRMED LIVE in the real game** — `ceil(636 × 1.03) = 655`. The engine records it as
+   RECORDED-ONLY because Smolder is undefined. It is a **real engine gap, not a modelling error**.
+   **Caveat recorded:** with ONE Burn debuff the multiplicative (×1.03) and additive
+   (`1 + 0.01 + 0.03`) forms both give 655, so the algebra is **`Not Tested`**; a second Burn debuff
+   would separate them.
+
+**The dummy-weakness correction:** my K1 fixture had `weaknesses: []`, which was **wrong** for the
+owner's actual setup. **Two traps recorded:** reading the **Lv.1** multipliers (1.20/1.00) instead of
+the **V6** ones, and comparing the in-game panel's pre-mitigation **"Elemental Damage" 439** figure
+against the **356** combat number. Files: `examples/vector-k1-active1.json`,
+`examples/vector-k1-active2.json` (both still carry `weaknesses: []` — regenerate with `["burn"]` for
+the owner's real dummy). After K1: **K2** (ultimate damage + Extra Command + Blazing Assault II) and
+**K3** (Apathetic Resistance).
 
 Her source record is
 complete — **base stats resolved** (`[GAME]`: HP 1819 · ATK 748 ·

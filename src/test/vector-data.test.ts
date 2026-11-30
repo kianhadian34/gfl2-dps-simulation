@@ -5,7 +5,7 @@ import { VECTOR } from "../data/vector.js";
 import { STATUS_DEFS } from "../data/statuses.js";
 import { simulateScenario } from "../simulate.js";
 import { weaponAtk } from "../engine/state.js";
-import type { Scenario } from "../model/types.js";
+import type { ActionSlot, Scenario } from "../model/types.js";
 
 /**
  * VECTOR — registration data (2026, slice B4).
@@ -258,6 +258,41 @@ test("VALIDATED: Vector's Basic at DEF 5000 reproduces the observed 356 (ATK 171
   // this crit, pick a different seed — do NOT relax the assertion.
   assert.equal(basic.critical, false, "seed 2 must produce a NON-CRIT hit (the observed 356 was non-crit)");
   assert.equal(basic.finalDamage, 356, "in-game observed Basic damage");
+});
+
+test("VALIDATED: Skill 1 (150%) and Skill 2 (130%) multipliers at V6, on a Burn-weak dummy", () => {
+  const firstHit = (rotation: ActionSlot) => {
+    const r = simulateScenario(
+      {
+        version: 1,
+        seed: 2,
+        turns: 1,
+        team: [{ characterId: "vector", rotation: [rotation], weaponId: "retired_tmp" }],
+        configOverrides: { fortificationLevel: 6 },
+        dummy: { id: "training_dummy", name: "Training Dummy", hp: 999999999, defense: 5000, stability: 65, weaknesses: ["burn"], phase: null, cover: "none" },
+      },
+      REGISTRY,
+    );
+    const hit = r.log.find((e) => e.attackerAtk !== undefined && e.actionType !== "status_tick");
+    assert.ok(hit);
+    assert.equal(hit.critical, false, "seed 2 must produce a NON-CRIT hit — pick a new seed, do not relax this");
+    return hit;
+  };
+
+  // Skill 1: Burn + Light Ammo, so the Burn weakness IS exploited (the dummy lists no Light Ammo).
+  // ceil(1719²/6719 × 1.50 × 1.01 × 1.10) = ceil(732.91) = 733 — in-game observed.
+  const s1 = firstHit("active1");
+  assert.equal(s1.action, "vector_dead_end_meltdown");
+  assert.equal(s1.finalDamage, 733, "in-game observed Skill 1 damage on a Burn-weak dummy");
+
+  // Skill 2 at 130% (Lv.2, V4) — the Lv.1 reading (100%) would give 504, so 130% is pinned.
+  // The IN-GAME reading was 655, i.e. +3%: Smolder's Lv.2 clause "each Burn debuff increases damage
+  // taken by 3%", which the engine does NOT model (Smolder is undefined — vector.md §7.1 row 4).
+  // So the engine produces 636 BY DESIGN. These assertions pin the ENGINE's current behaviour so the
+  // gap stays visible and cannot silently change; they are NOT claims about the game.
+  const s2 = firstHit("active2");
+  assert.equal(s2.action, "vector_portent_of_doom");
+  assert.equal(s2.finalDamage, 636, "engine value — the real game reads 655 (Smolder's +3%, unmodelled)");
 });
 
 test("VALIDATED: Perception Block clause 4 — the at-max Confectance drain (+10% ATK) reproduces the observed 420", () => {

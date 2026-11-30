@@ -825,10 +825,10 @@ absent. None is silently dropped; each names the mechanic it waits on.
 
 | Element | Block |
 |---|---|
-| Skill 1 fixed-damage AoE | needs an ability-sourced **percent-of-ATK fixed damage** + multi-enemy targeting |
+| Skill 1 fixed-damage AoE | needs an ability-sourced **percent-of-ATK fixed damage** + multi-enemy targeting. **AMOUNT NOW MEASURED in-game 2026: `1376` = `ceil(1719 × 0.80)`** — the Lv.2 (V3) **80%**, ruling out Lv.1's 50% (**860**). The **Burn-debuff condition** on it is still unresolved (the run had Overburn on the target, so the condition was met and tells us nothing) — do not implement either way without a control run (`docs/validation-plan.md` §3.6.6) |
 | Skill 1/2 Conf gain | `resource_gain` is a PASSIVE effect only — no skill-level Confectance grant. **Consequence measured 2026:** her gauge never exceeds its battle-start value, so Perception Block **clause 4 fires at most once (round 1, with FK2)** and **clause 5's +20%/+30% tiers are unreachable** (`docs/validation-plan.md` §3.5.0) |
-| Skill 1's Overburn clause | conditional on the same Burn-debuff clause and area-scoped — omitted with it |
-| Skill 2's **Smolder** | status UNDEFINED (§7.1 row 4) |
+| Skill 1's Overburn clause | conditional on the same Burn-debuff clause and area-scoped — omitted with it. **Overburn's own 10% tick IS observed** (`172` = `ceil(1719 × 0.10)`) |
+| Skill 2's **Smolder** | status UNDEFINED (§7.1 row 4). **BUT ITS Lv.2 CLAUSE IS CONFIRMED LIVE IN-GAME 2026:** *"each Burn debuff increases damage taken by 3%"* — Skill 2 read **655** vs the engine's **636**, exactly `ceil(636 × 1.03)`. A real engine gap, not a modelling error. (Which algebraic form it takes is **Not Tested**: ×1.03 and `1 + 0.01 + 0.03` both give 655 with one Burn debuff) |
 | Ultimate's **Incineration tiles** | no skill can generate a tile (`docs/tiles.md` §10) |
 | Ultimate's **Accelerant** | status UNDEFINED (row 6) |
 | Ultimate V2's ally **cleanse ×2** | the existing cleanse is Support-scoped and removes 1 |
